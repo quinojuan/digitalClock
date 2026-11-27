@@ -1,60 +1,77 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-interface ClockState {
-  hours: string;
-  minutes: string;
-  seconds: string;
-}
+type Theme = "green" | "red";
+const THEMES: Theme[] = ["green", "red"];
+const STORAGE_KEY = "digitalclock-theme";
+
+const pad = (n: number) => n.toString().padStart(2, "0");
+const format = (d: Date) =>
+  `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+const initialTheme = (): Theme => {
+  const fromUrl = new URLSearchParams(window.location.search).get("theme");
+  if (fromUrl === "green" || fromUrl === "red") return fromUrl;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "green" || saved === "red") return saved;
+  } catch {
+    /* sin localStorage: se usa el valor por defecto */
+  }
+  return "green";
+};
 
 const Clock = () => {
-  const [clockState, setClockState] = useState<ClockState>();
-  const [containerClass, setContainerClass] = useState("clock-container");
+  const [time, setTime] = useState(() => format(new Date()));
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
+  // Lee la hora del sistema y se re-sincroniza al inicio de cada segundo.
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      const date = new Date();
-      setClockState({
-        hours: date.getHours().toString().padStart(2, "0"),
-        minutes: date.getMinutes().toString().padStart(2, "0"),
-        seconds: date.getSeconds().toString().padStart(2, "0"),
-      });
-    }, 1000);
-
-    return () => clearInterval(intervalId);
+    let timeoutId: number;
+    const tick = () => {
+      const now = new Date();
+      setTime(format(now));
+      timeoutId = window.setTimeout(tick, 1000 - now.getMilliseconds() + 5);
+    };
+    tick();
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const toggleFullscreen = () => {
-    const root = document.documentElement;
-
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch((err) => {
-        console.error("Error exiting fullscreen:", err);
-      });
-    } else {
-      root.requestFullscreen().catch((err) => {
-        console.error("Error entering fullscreen:", err);
-      });
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      /* ignorar */
     }
+  }, [theme]);
+
+  const toggleTheme = () =>
+    setTheme((t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen().catch(() => {});
   };
 
-  const toggleClockContainerClass = () => {
-    setContainerClass((prevState) =>
-      prevState === "clock-container"
-        ? "black-clock-container"
-        : "clock-container"
-    );
-  };
+  // Atajos: C / clic = cambiar color, F = pantalla completa
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "c") toggleTheme();
+      if (k === "f") toggleFullscreen();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <>
-      <div className={containerClass}>
-          {clockState
-            ? `${clockState.hours}:${clockState.minutes}:${clockState.seconds}`
-            : null}
+    <div className={`clock theme-${theme}`} onClick={toggleTheme}>
+      <div className="display">
+        <span className="ghost" aria-hidden="true">
+          88:88:88
+        </span>
+        <span className="lit">{time}</span>
       </div>
-      <button onClick={toggleFullscreen}>Pantalla completa</button>
-      <button onClick={toggleClockContainerClass}>DÍA - NOCHE</button>
-    </>
+    </div>
   );
 };
 

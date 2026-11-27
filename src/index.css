@@ -1,0 +1,59 @@
+@font-face {
+  font-family: "DSEG7";
+  src: url("./assets/fonts/DSEG7Classic-Bold.woff2") format("woff2");
+  font-weight: bold;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.clock {
+  --color: #39ff14;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #000;
+  cursor: none;
+  user-select: none;
+}
+
+.theme-green {
+  --color: #39ff14;
+}
+.theme-red {
+  --color: #ff1a1a;
+}
+
+.display {
+  position: relative;
+  font-family: "DSEG7", monospace;
+  font-weight: bold;
+  font-size: 16vw;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ghost {
+  color: var(--color);
+  opacity: 0.03;
+}
+
+.lit {
+  position: absolute;
+  inset: 0;
+  text-align: right;
+  color: var(--color);
+  text-shadow: 0 0 0.02em var(--color);
+}
