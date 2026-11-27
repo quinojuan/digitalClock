@@ -5,7 +5,7 @@
 set -e
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 THEME="${1:-}"
-CMD="$DIR/scripts/start-kiosk.sh${THEME:+ $THEME}"
+CMD="\"$DIR/scripts/start-kiosk.sh\"${THEME:+ $THEME}"
 
 if [ ! -f "$DIR/dist/index.html" ]; then
   echo "Aviso: no existe $DIR/dist/index.html (falta 'npm run build' o copiar dist/)."
