@@ -44,12 +44,18 @@ if %N% LSS 45 (
 )
 
 :abrir
-rem Cerrar restos de un Firefox anterior y borrar su bloqueo (evita "ya se esta ejecutando pero no responde")
+rem Cerrar restos de un Firefox anterior y borrar su bloqueo (solo antes de abrir)
 taskkill /f /im firefox.exe >nul 2>&1
 taskkill /f /im crashreporter.exe >nul 2>&1
 taskkill /f /im WerFault.exe >nul 2>&1
 del /f /q "%PROFILE%\parent.lock" "%PROFILE%\lock" >nul 2>&1
-rem Si Firefox se cierra o se cae, se vuelve a abrir
-"%FF%" -kiosk -no-remote -profile "%PROFILE%" "%URL%"
-ping -n 6 127.0.0.1 >nul
+
+rem Firefox en Windows lanza un proceso que termina enseguida y deja otro corriendo,
+rem asi que no se puede esperar al .exe: se abre y se vigila si sigue vivo.
+start "" "%FF%" -kiosk -no-remote -profile "%PROFILE%" "%URL%"
+ping -n 21 127.0.0.1 >nul
+
+:vigilar
+ping -n 11 127.0.0.1 >nul
+tasklist /fi "imagename eq firefox.exe" 2>nul | find /i "firefox.exe" >nul && goto vigilar
 goto abrir
