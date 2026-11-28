@@ -5,7 +5,8 @@
 set -e
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 THEME="${1:-}"
-CMD="\"$DIR/scripts/start-kiosk.sh\"${THEME:+ $THEME}"
+# "bash" explícito: no depende del permiso de ejecución. El sleep espera a que el escritorio termine de cargar.
+CMD="bash \"$DIR/scripts/start-kiosk.sh\"${THEME:+ $THEME}"
 
 if [ ! -f "$DIR/dist/index.html" ]; then
   echo "Aviso: no existe $DIR/dist/index.html (falta 'npm run build' o copiar dist/)."
@@ -19,7 +20,7 @@ if [ -d /usr/local/lib/desktop-session ] || [ -d "$HOME/.desktop-session" ] \
   touch "$F"
   # quitar entradas previas del reloj y agregar la nueva
   grep -v 'start-kiosk.sh' "$F" > "$F.tmp" || true
-  echo "$CMD &" >> "$F.tmp"
+  echo "(sleep 5; $CMD) &" >> "$F.tmp"
   mv "$F.tmp" "$F"
   echo "Autostart (antiX) configurado en $F"
 fi

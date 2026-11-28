@@ -14,6 +14,18 @@ elif command -v chromium >/dev/null; then BROWSER=chromium
 elif command -v chromium-browser >/dev/null; then BROWSER=chromium-browser
 else echo "No se encontró Chrome/Chromium"; exit 1; fi
 
-exec "$BROWSER" --kiosk --noerrdialogs --disable-infobars \
-  --disable-session-crashed-bubble --user-data-dir="$HOME/.cache/digitalclock-profile" \
-  --allow-file-access-from-files "$URL"
+LOG="$HOME/.cache/digitalclock.log"
+mkdir -p "$HOME/.cache"
+echo "$(date) inicio: $BROWSER $URL (DISPLAY=$DISPLAY)" >> "$LOG"
+
+# Si el navegador se cae (código distinto de 0), se vuelve a abrir.
+# Alt+F4 (salida normal, código 0) cierra el reloj definitivamente.
+while true; do
+  "$BROWSER" --kiosk --noerrdialogs --disable-infobars \
+    --disable-session-crashed-bubble --user-data-dir="$HOME/.cache/digitalclock-profile" \
+    --allow-file-access-from-files "$URL" >> "$LOG" 2>&1
+  CODE=$?
+  echo "$(date) el navegador terminó con código $CODE" >> "$LOG"
+  [ "$CODE" -eq 0 ] && break
+  sleep 3
+done
