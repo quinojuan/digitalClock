@@ -18,6 +18,8 @@ user_pref("browser.tabs.warnOnClose", false);
 user_pref("datareporting.policy.dataSubmissionEnabled", false);
 user_pref("app.update.auto", false);
 user_pref("app.update.enabled", false);
+user_pref("toolkit.startup.max_resumed_crashes", -1);
+user_pref("browser.sessionstore.max_resumed_crashes", 0);
 user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
 PREFS
 
@@ -32,7 +34,9 @@ done
 
 echo "$(date) abriendo $URL" >> "$LOG"
 # Si Firefox se cae (código distinto de 0) se vuelve a abrir
+export MOZ_CRASHREPORTER_DISABLE=1 MOZ_CRASHREPORTER_NO_REPORT=1
 while true; do
+  pkill -f "firefox.*digitalclock-firefox" 2>/dev/null; rm -f "$PROFILE/lock" "$PROFILE/.parentlock"
   firefox --kiosk --no-remote --profile "$PROFILE" "$URL" >> "$LOG" 2>&1
   CODE=$?
   echo "$(date) Firefox terminó con código $CODE" >> "$LOG"
