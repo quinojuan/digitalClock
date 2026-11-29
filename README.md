@@ -11,6 +11,8 @@ npm run build                       # genera dist/
 ```
 Pantalla montada al revés: abrir `/invertido` (o `?flip=1`) gira el reloj 180°. Ejemplo: `https://tu-app.vercel.app/invertido?theme=red`.
 
+Por defecto muestra HH:MM (más grande). Con `?seconds=1` agrega los segundos.
+
 Controles: clic o `C` = cambiar color, `F` = pantalla completa. Se recuerda el último color.
 Salir del kiosco: `Alt+F4`.
 

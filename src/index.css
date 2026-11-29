@@ -44,7 +44,8 @@ body,
   position: relative;
   font-family: "DSEG7", monospace;
   font-weight: bold;
-  font-size: 16vw;
+  font-size: min(27vw, 75vh);
+  letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
 }

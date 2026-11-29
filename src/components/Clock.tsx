@@ -5,8 +5,14 @@ const THEMES: Theme[] = ["green", "red"];
 const STORAGE_KEY = "digitalclock-theme";
 
 const pad = (n: number) => n.toString().padStart(2, "0");
+// Por defecto solo HH:MM (más grande, legible a distancia). ?seconds=1 agrega los segundos.
+const SHOW_SECONDS =
+  new URLSearchParams(window.location.search).get("seconds") === "1";
+
 const format = (d: Date) =>
-  `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  `${pad(d.getHours())}:${pad(d.getMinutes())}${
+    SHOW_SECONDS ? `:${pad(d.getSeconds())}` : ""
+  }`;
 
 const initialTheme = (): Theme => {
   const fromUrl = new URLSearchParams(window.location.search).get("theme");
@@ -38,7 +44,11 @@ const Clock = () => {
     const tick = () => {
       const now = new Date();
       setTime(format(now));
-      timeoutId = window.setTimeout(tick, 1000 - now.getMilliseconds() + 5);
+      // Se re-sincroniza al inicio del siguiente segundo (o minuto si no hay segundos)
+      const wait = SHOW_SECONDS
+        ? 1000 - now.getMilliseconds()
+        : (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
+      timeoutId = window.setTimeout(tick, wait + 5);
     };
     tick();
     return () => window.clearTimeout(timeoutId);
@@ -75,7 +85,7 @@ const Clock = () => {
     <div className={`clock theme-${theme}${flipped ? " flipped" : ""}`} onClick={toggleTheme}>
       <div className="display">
         <span className="ghost" aria-hidden="true">
-          88:88:88
+          {SHOW_SECONDS ? "88:88:88" : "88:88"}
         </span>
         <span className="lit">{time}</span>
       </div>
