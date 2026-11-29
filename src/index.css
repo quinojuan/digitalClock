@@ -29,6 +29,10 @@ body,
   user-select: none;
 }
 
+.flipped {
+  transform: rotate(180deg);
+}
+
 .theme-green {
   --color: #39ff14;
 }

@@ -9,6 +9,8 @@ npm run build                       # genera dist/
 ./scripts/start-kiosk.sh [green|red]   # abre en modo kiosco (Chrome/Chromium)
 ./scripts/install-autostart.sh [green|red]  # arranque automático al iniciar sesión
 ```
+Pantalla montada al revés: abrir `/invertido` (o `?flip=1`) gira el reloj 180°. Ejemplo: `https://tu-app.vercel.app/invertido?theme=red`.
+
 Controles: clic o `C` = cambiar color, `F` = pantalla completa. Se recuerda el último color.
 Salir del kiosco: `Alt+F4`.
 

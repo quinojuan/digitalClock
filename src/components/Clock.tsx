@@ -20,7 +20,15 @@ const initialTheme = (): Theme => {
   return "green";
 };
 
+// Pantalla montada al revés: /invertido (o ?flip=1) gira el reloj 180°
+const isFlipped = () => {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const query = new URLSearchParams(window.location.search).get("flip");
+  return path.endsWith("/invertido") || query === "1";
+};
+
 const Clock = () => {
+  const flipped = isFlipped();
   const [time, setTime] = useState(() => format(new Date()));
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
@@ -64,7 +72,7 @@ const Clock = () => {
   }, []);
 
   return (
-    <div className={`clock theme-${theme}`} onClick={toggleTheme}>
+    <div className={`clock theme-${theme}${flipped ? " flipped" : ""}`} onClick={toggleTheme}>
       <div className="display">
         <span className="ghost" aria-hidden="true">
           88:88:88
